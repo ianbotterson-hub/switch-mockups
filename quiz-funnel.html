@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Switch Research — Find Your Healing Plan</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:wght@400;500;600;700&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --brand: #D4845A;
+    --brand-dark: #B86B42;
+    --brand-light: #F5E6D8;
+    --bg: #FFFAF5;
+    --text: #2D2A26;
+    --text-light: #6B6560;
+    --card-bg: #FFFFFF;
+    --border: #E8DDD4;
+    --success: #6BAF7B;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  .quiz-container {
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Progress bar */
+  .progress-bar {
+    height: 4px;
+    background: var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--brand);
+    transition: width 0.5s ease;
+    border-radius: 0 2px 2px 0;
+  }
+
+  /* Screen */
+  .screen {
+    display: none;
+    flex: 1;
+    padding: 40px 24px;
+    animation: fadeIn 0.4s ease;
+    flex-direction: column;
+  }
+  .screen.active {
+    display: flex;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Logo */
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    color: var(--brand-dark);
+    text-align: center;
+    margin-bottom: 40px;
+    letter-spacing: 1px;
+  }
+  .logo span { font-weight: 400; color: var(--text-light); }
+
+  /* Question */
+  .question {
+    font-family: 'DM Serif Display', serif;
+    font-size: 26px;
+    line-height: 1.3;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    font-size: 15px;
+    color: var(--text-light);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  /* Option buttons */
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .option-btn {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    line-height: 1.4;
+  }
+  .option-btn:hover {
+    border-color: var(--brand);
+    background: var(--brand-light);
+  }
+  .option-btn.selected {
+    border-color: var(--brand);
+    background: var(--brand-light);
+    font-weight: 500;
+  }
+  .option-btn .emoji { font-size: 20px; flex-shrink: 0; }
+
+  /* Checkbox options */
+  .checkbox-options { display: flex; flex-direction: column; gap: 10px; }
+  .checkbox-btn {
+    background: var(--card-bg);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 20px;
+    font-size: 15px;
+    font-family: 'Inter', sans-serif;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .checkbox-btn:hover { border-color: var(--brand); }
+  .checkbox-btn.checked {
+    border-color: var(--brand);
+    background: var(--brand-light);
+  }
+  .check-icon {
+    width: 22px; height: 22px;
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+    font-size: 14px;
+  }
+  .checkbox-btn.checked .check-icon {
+    background: var(--brand);
+    border-color: var(--brand);
+    color: white;
+  }
+
+  /* Continue button */
+  .continue-btn {
+    background: var(--brand);
+    color: white;
+    border: none;
+    border-radius: 14px;
+    padding: 18px 32px;
+    font-size: 17px;
+    font-weight: 600;
+    font-family: 'Inter', sans-serif;
+    cursor: pointer;
+    margin-top: 24px;
+    transition: all 0.2s ease;
+    width: 100%;
+  }
+  .continue-btn:hover { background: var(--brand-dark); transform: translateY(-1px); }
+  .continue-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  /* Trust bar */
+  .trust {
+    font-size: 13px;
+    color: var(--text-light);
+    text-align: center;
+    margin-top: auto;
+    padding-top: 32px;
+    padding-bottom: 16px;
+  }
+
+  /* Interstitial */
+  .interstitial {
+    text-align: center;
+    padding: 48px 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  .big-number {
+    font-family: 'DM Serif Display', serif;
+    font-size: 48px;
+    color: var(--brand);
+    margin-bottom: 8px;
+  }
+  .interstitial .question { text-align: center; margin-bottom: 24px; }
+  .testimonial-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin: 16px 0;
+    text-align: left;
+    font-style: italic;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .testimonial-card .name {
+    font-style: normal;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--text-light);
+    margin-top: 12px;
+  }
+
+  /* Loading screen */
+  .loading-screen {
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 24px;
+  }
+  .loading-bar-container {
+    width: 100%;
+    max-width: 320px;
+    height: 8px;
+    background: var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+    margin: 24px 0 16px;
+  }
+  .loading-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--brand), var(--brand-dark));
+    border-radius: 4px;
+    width: 0%;
+    transition: width 0.8s ease;
+  }
+  .loading-status {
+    font-size: 14px;
+    color: var(--text-light);
+    min-height: 20px;
+  }
+
+  /* Results page */
+  .results {
+    padding: 32px 24px;
+  }
+  .profile-badge {
+    display: inline-block;
+    background: var(--brand-light);
+    color: var(--brand-dark);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .results .question { margin-bottom: 4px; }
+  .results .subtitle { margin-bottom: 24px; }
+
+  .plan-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    margin: 20px 0;
+  }
+  .plan-phase {
+    padding: 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 16px;
+  }
+  .plan-phase:last-child { border-bottom: none; }
+  .phase-icon {
+    width: 44px; height: 44px;
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .phase-icon.p1 { background: #FFF3E0; }
+  .phase-icon.p2 { background: #E8F5E9; }
+  .phase-icon.p3 { background: #E3F2FD; }
+  .phase-info h4 { font-size: 15px; font-weight: 600; margin-bottom: 2px; }
+  .phase-info .weeks { font-size: 12px; color: var(--text-light); margin-bottom: 4px; }
+  .phase-info p { font-size: 14px; color: var(--text-light); line-height: 1.4; }
+
+  .encouragement {
+    background: linear-gradient(135deg, #F5E6D8, #FFF3E0);
+    border-radius: 16px;
+    padding: 24px;
+    margin: 24px 0;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+
+  .email-capture {
+    background: var(--card-bg);
+    border: 2px solid var(--brand);
+    border-radius: 16px;
+    padding: 28px 24px;
+    margin: 24px 0;
+    text-align: center;
+  }
+  .email-capture h3 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    margin-bottom: 8px;
+  }
+  .email-capture p {
+    font-size: 14px;
+    color: var(--text-light);
+    margin-bottom: 20px;
+  }
+  .email-input {
+    width: 100%;
+    padding: 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-size: 16px;
+    font-family: 'Inter', sans-serif;
+    margin-bottom: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .email-input:focus { border-color: var(--brand); }
+
+  .trial-features {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 20px 0;
+  }
+  .trial-feature {
+    font-size: 14px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .trial-feature .check { color: var(--success); font-weight: 700; }
+
+  /* Objection section */
+  .objection {
+    border-top: 1px solid var(--border);
+    padding: 20px 0;
+  }
+  .objection h4 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .objection p {
+    font-size: 14px;
+    color: var(--text-light);
+    line-height: 1.5;
+  }
+
+  /* Confirmation */
+  .confirmation {
+    text-align: center;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 48px 24px;
+  }
+  .confirm-icon {
+    width: 80px; height: 80px;
+    background: #E8F5E9;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    margin-bottom: 24px;
+  }
+  .steps-list {
+    text-align: left;
+    margin: 24px 0;
+    width: 100%;
+  }
+  .step-item {
+    display: flex;
+    gap: 14px;
+    padding: 14px 0;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    background: var(--brand);
+    color: white;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-item p { font-size: 15px; line-height: 1.4; }
+
+  /* MOCKUP banner */
+  .mockup-banner {
+    background: #1a1a1a;
+    color: #ccc;
+    text-align: center;
+    padding: 10px;
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .mockup-banner strong { color: var(--brand); }
+</style>
+</head>
+<body>
+
+<div class="mockup-banner">📐 <strong>MOCKUP</strong> — Switch Research Quiz Funnel</div>
+
+<div class="quiz-container">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progress" style="width: 12.5%"></div>
+  </div>
+
+  <!-- SCREEN 1: Hook -->
+  <div class="screen active" id="screen1">
+    <div class="logo">SWITCH <span>RESEARCH</span></div>
+    <h2 class="question">What's weighing on you the most right now?</h2>
+    <p class="subtitle">Take 2 minutes. We'll build you a personalized healing plan based on your answers.</p>
+    <div class="options">
+      <button class="option-btn" onclick="selectAndNext(this, 2, 'self-love')">
+        <span class="emoji">💛</span> I'm too hard on myself
+      </button>
+      <button class="option-btn" onclick="selectAndNext(this, 2, 'emotions')">
+        <span class="emoji">🌊</span> My emotions feel overwhelming
+      </button>
+      <button class="option-btn" onclick="selectAndNext(this, 2, 'boundaries')">
+        <span class="emoji">🚧</span> I can't say no without guilt
+      </button>
+      <button class="option-btn" onclick="selectAndNext(this, 2, 'self-talk')">
+        <span class="emoji">🗣️</span> My inner critic won't stop
+      </button>
+    </div>
+    <p class="trust">Trusted by 100,000+ women · Designed by licensed therapists</p>
+  </div>
+
+  <!-- SCREEN 2: Emotional Depth -->
+  <div class="screen" id="screen2">
+    <div class="logo">SWITCH <span>RESEARCH</span></div>
+    <h2 class="question" id="s2-question">How long have you been putting everyone else first?</h2>
+    <p class="subtitle" id="s2-subtitle"></p>
+    <div class="options" id="s2-options">
+      <button class="option-btn" onclick="selectAndNext(this, 3)">A few months — it crept up slowly</button>
+      <button class="option-btn" onclick="selectAndNext(this, 3)">A few years — since kids / marriage / career</button>
+      <button class="option-btn" onclick="selectAndNext(this, 3)">Most of my adult life</button>
+      <button class="option-btn" onclick="selectAndNext(this, 3)">As long as I can remember</button>
+    </div>
+    <p class="trust">Your answers are completely private</p>
+  </div>
+
+  <!-- SCREEN 3: Current Coping -->
+  <div class="screen" id="screen3">
+    <div class="logo">SWITCH <span>RESEARCH</span></div>
+    <h2 class="question">What have you tried so far?</h2>
+    <p class="subtitle">Select all that apply</p>
+    <div class="checkbox-options" id="coping-options">
+      <button class="checkbox-btn" onclick="toggleCheck(this)">
+        <span class="check-icon"></span> Therapy or counseling
+      </button>
+      <button class="checkbox-btn" onclick="toggleCheck(this)">
+        <span class="check-icon"></span> Meditation apps (Calm, Headspace, etc.)
+      </button>
+      <button class="checkbox-btn" onclick="toggleCheck(this)">
+        <span class="check-icon"></span> Self-help books
+      </button>
+      <button class="checkbox-btn" onclick="toggleCheck(this)">
+        <span class="check-icon"></span> Journaling on my own
+      </button>
+      <button class="checkbox-btn" onclick="toggleCheck(this)">
+        <span class="check-icon"></span> Talking to friends or family
+      </button>
+      <button class="checkbox-btn" onclick="toggleCheck(this)">
+        <span class="check-icon"></span> Nothing yet — I don't know where to start
+      </button>
+    </div>
+    <button class="continue-btn" onclick="goToScreen(4)">Continue</button>
+  </div>
+
+  <!-- SCREEN 4: Social Proof Interstitial -->
+  <div class="screen" id="screen4">
+    <div class="interstitial">
+      <div class="big-number">100,000+</div>
+      <h2 class="question">You're not alone in this.</h2>
+      <p class="subtitle">Women have started their healing journey with Switch Research</p>
+      <div class="testimonial-card">
+        "After years of therapy, this journal helped me finally internalize what my therapist had been telling me."
+        <div class="name">— Sarah M.</div>
+      </div>
+      <div class="testimonial-card">
+        "I'm 68 and thought journaling was for young people. By Week 4, I looked forward to it every morning."
+        <div class="name">— Dorothy R.</div>
+      </div>
+      <button class="continue-btn" onclick="goToScreen(5)">Continue</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 5: Belief Assessment -->
+  <div class="screen" id="screen5">
+    <div class="logo">SWITCH <span>RESEARCH</span></div>
+    <h2 class="question">Do you believe things can actually change for you?</h2>
+    <p class="subtitle"></p>
+    <div class="options">
+      <button class="option-btn" onclick="selectAndNext(this, 6, 'believer')">Yes — I just need the right tools and guidance</button>
+      <button class="option-btn" onclick="selectAndNext(this, 6, 'hopeful')">I want to believe that, but I've been stuck for so long</button>
+      <button class="option-btn" onclick="selectAndNext(this, 6, 'doubtful')">Honestly? I'm starting to doubt it</button>
+      <button class="option-btn" onclick="selectAndNext(this, 6, 'pragmatic')">I'm here, aren't I? That counts for something</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 6: Time Commitment -->
+  <div class="screen" id="screen6">
+    <div class="logo">SWITCH <span>RESEARCH</span></div>
+    <h2 class="question">How much time could you realistically give to yourself each day?</h2>
+    <p class="subtitle"></p>
+    <div class="options">
+      <button class="option-btn" onclick="selectAndNext(this, 7)">
+        <span class="emoji">⏱️</span> 5 minutes — that's all I've got
+      </button>
+      <button class="option-btn" onclick="selectAndNext(this, 7)">
+        <span class="emoji">⏱️</span> 10–15 minutes — I can make that work
+      </button>
+      <button class="option-btn" onclick="selectAndNext(this, 7)">
+        <span class="emoji">⏱️</span> 20+ minutes — I'm ready to invest in this
+      </button>
+      <button class="option-btn" onclick="selectAndNext(this, 7)">
+        <span class="emoji">⏱️</span> I honestly don't know if I have any time
+      </button>
+    </div>
+  </div>
+
+  <!-- SCREEN 7: Goals -->
+  <div class="screen" id="screen7">
+    <div class="logo">SWITCH <span>RESEARCH</span></div>
+    <h2 class="question">Imagine it's 13 weeks from now. What would feel different?</h2>
+    <p class="subtitle">Select up to 3</p>
+    <div class="checkbox-options" id="goal-options">
+      <button class="checkbox-btn" onclick="toggleCheck(this, 3)">
+        <span class="check-icon"></span> I'd actually like the person I see in the mirror
+      </button>
+      <button class="checkbox-btn" onclick="toggleCheck(this, 3)">
+        <span class="check-icon"></span> I'd handle hard days without falling apart
+      </button>
+      <button class="checkbox-btn" onclick="toggleCheck(this, 3)">
+        <span class="check-icon"></span> I'd say what I need without apologizing
+      </button>
+      <button class="checkbox-btn" onclick="toggleCheck(this, 3)">
+        <span class="check-icon"></span> I'd feel peaceful instead of anxious
+      </button>
+      <button class="checkbox-btn" onclick="toggleCheck(this, 3)">
+        <span class="check-icon"></span> I'd just feel... lighter
+      </button>
+    </div>
+    <button class="continue-btn" onclick="goToScreen(8)">See My Plan</button>
+  </div>
+
+  <!-- SCREEN 8: Loading -->
+  <div class="screen" id="screen8">
+    <div class="loading-screen">
+      <div class="logo">SWITCH <span>RESEARCH</span></div>
+      <h2 class="question">Building your personalized healing plan...</h2>
+      <div class="loading-bar-container">
+        <div class="loading-bar" id="loadingBar"></div>
+      </div>
+      <p class="loading-status" id="loadingStatus">Analyzing your responses...</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 9: Results -->
+  <div class="screen" id="screen9">
+    <div class="results">
+      <div class="logo">SWITCH <span>RESEARCH</span></div>
+      <span class="profile-badge">Your Healing Profile</span>
+      <h2 class="question">The Reclaimer</h2>
+      <p class="subtitle" style="font-size:17px; font-style: italic; color: var(--brand-dark);">Rediscovering Who You Are</p>
+      <p class="subtitle">Based on your responses, you're someone who has spent years putting everyone else first. You've tried various approaches, and while those are good tools, what you need is a structured, therapist-guided process that meets you where you are — not where you think you should be.</p>
+
+      <h3 style="font-family:'DM Serif Display',serif; font-size:20px; margin: 24px 0 12px;">Your Personalized 13-Week Plan</h3>
+      <div class="plan-card">
+        <div class="plan-phase">
+          <div class="phase-icon p1">🌱</div>
+          <div class="phase-info">
+            <h4>Foundation</h4>
+            <div class="weeks">Weeks 1–4</div>
+            <p>Reconnecting with yourself. Daily self-compassion prompts + the pause practice.</p>
+          </div>
+        </div>
+        <div class="plan-phase">
+          <div class="phase-icon p2">🌿</div>
+          <div class="phase-info">
+            <h4>Growth</h4>
+            <div class="weeks">Weeks 5–8</div>
+            <p>Releasing the caretaker identity. Boundary-setting exercises + guilt release.</p>
+          </div>
+        </div>
+        <div class="plan-phase">
+          <div class="phase-icon p3">✨</div>
+          <div class="phase-info">
+            <h4>Integration</h4>
+            <div class="weeks">Weeks 9–13</div>
+            <p>Becoming your own priority. Self-advocacy practice + daily affirmation habits.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="encouragement">
+        You already have the self-awareness — now you'll have the structure to match. 73% of our members felt exactly where you are before Week 1. By Week 4, 89% said they felt noticeably <strong>lighter</strong>.
+      </div>
+
+      <div class="email-capture">
+        <h3>Ready to start your healing journey?</h3>
+        <p>Try the Inner Circle app free for 7 days. We'll guide you through Week 1 with therapist-designed prompts matched to your profile.</p>
+        <input type="email" class="email-input" placeholder="Enter your email address">
+        <button class="continue-btn" onclick="goToScreen(10)" style="margin-top:0">Get My Free 7-Day Plan →</button>
+        <p style="font-size:12px; color: var(--text-light); margin-top:12px;">No credit card required. Cancel anytime.</p>
+      </div>
+
+      <div class="trial-features">
+        <div class="trial-feature"><span class="check">✓</span> Personalized 13-week program</div>
+        <div class="trial-feature"><span class="check">✓</span> Daily therapist prompts</div>
+        <div class="trial-feature"><span class="check">✓</span> Progress tracking</div>
+        <div class="trial-feature"><span class="check">✓</span> Inner Circle community</div>
+      </div>
+
+      <div style="margin-top:24px">
+        <div class="objection">
+          <h4>"But I already bought a journal..."</h4>
+          <p>Perfect. The app is designed to work alongside your physical journal — or as a standalone digital companion. Think of it as having a therapist in your pocket between journaling sessions.</p>
+        </div>
+        <div class="objection">
+          <h4>"I've tried apps before..."</h4>
+          <p>This isn't a generic meditation app. Every prompt is designed by licensed therapists using CBT and DBT — the same techniques used in actual therapy. And it's structured, so you're never staring at a blank screen.</p>
+        </div>
+        <div class="objection">
+          <h4>"Is 10 minutes really enough?"</h4>
+          <p>Research shows that 10 minutes of structured journaling activates the same brain pathways as longer therapeutic writing sessions. It's not about length — it's about consistency and guidance.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCREEN 10: Confirmation -->
+  <div class="screen" id="screen10">
+    <div class="confirmation">
+      <div class="confirm-icon">✉️</div>
+      <h2 class="question" style="text-align:center">Check your inbox!</h2>
+      <p class="subtitle" style="text-align:center">We just sent your personalized healing plan to your email.</p>
+      <button class="continue-btn" style="background: var(--success);">Start My Free 7-Day Trial →</button>
+      <div class="steps-list">
+        <p style="font-weight:600; font-size:15px; margin: 24px 0 12px;">What happens next:</p>
+        <div class="step-item">
+          <div class="step-num">1</div>
+          <p>Check your email for your personalized plan</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">2</div>
+          <p>Start your free 7-day trial (no credit card needed)</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">3</div>
+          <p>Complete your first guided prompt (takes 10 minutes)</p>
+        </div>
+        <div class="step-item">
+          <div class="step-num">4</div>
+          <p>Feel the difference by Week 4</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentScreen = 1;
+let quizType = 'self-love';
+let beliefLevel = '';
+
+const screenQuestions = {
+  'self-love': {
+    q: 'How long have you been putting everyone else first?',
+    opts: [
+      'A few months — it crept up slowly',
+      'A few years — since kids / marriage / career',
+      'Most of my adult life',
+      'As long as I can remember'
+    ]
+  },
+  'emotions': {
+    q: 'When emotions hit, what usually happens?',
+    opts: [
+      'I shut down and go numb',
+      'I feel everything at once — it\'s overwhelming',
+      'I push through and pretend I\'m fine',
+      'I lash out, then feel guilty'
+    ]
+  },
+  'boundaries': {
+    q: 'When someone asks too much of you, what do you typically do?',
+    opts: [
+      'Say yes, then resent it later',
+      'Make excuses instead of saying no directly',
+      'Say no, but feel guilty for days',
+      'I haven\'t figured out how to say no yet'
+    ]
+  },
+  'self-talk': {
+    q: 'If your inner critic had a volume knob, where would it be?',
+    opts: [
+      'Constant background noise — always there',
+      'Gets loud when I make mistakes',
+      'Screaming — it controls most of my decisions',
+      'I didn\'t realize everyone doesn\'t have this'
+    ]
+  }
+};
+
+function selectAndNext(btn, nextScreen, tag) {
+  if (tag && currentScreen === 1) {
+    quizType = tag;
+    updateScreen2();
+  }
+  if (tag && currentScreen === 5) {
+    beliefLevel = tag;
+  }
+  btn.classList.add('selected');
+  setTimeout(() => goToScreen(nextScreen), 300);
+}
+
+function updateScreen2() {
+  const data = screenQuestions[quizType];
+  document.getElementById('s2-question').textContent = data.q;
+  const container = document.getElementById('s2-options');
+  container.innerHTML = '';
+  data.opts.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.textContent = opt;
+    btn.onclick = function() { selectAndNext(this, 3); };
+    container.appendChild(btn);
+  });
+}
+
+function toggleCheck(btn, max) {
+  if (max) {
+    const parent = btn.parentElement;
+    const checked = parent.querySelectorAll('.checked').length;
+    if (!btn.classList.contains('checked') && checked >= max) return;
+  }
+  btn.classList.toggle('checked');
+  const icon = btn.querySelector('.check-icon');
+  icon.textContent = btn.classList.contains('checked') ? '✓' : '';
+}
+
+function goToScreen(num) {
+  document.getElementById('screen' + currentScreen).classList.remove('active');
+  document.getElementById('screen' + num).classList.add('active');
+  currentScreen = num;
+  document.getElementById('progress').style.width = (num / 10 * 100) + '%';
+
+  if (num === 8) runLoading();
+}
+
+function runLoading() {
+  const bar = document.getElementById('loadingBar');
+  const status = document.getElementById('loadingStatus');
+  const stages = [
+    { pct: 30, text: 'Analyzing your responses...' },
+    { pct: 60, text: 'Matching you with the right program...' },
+    { pct: 90, text: 'Personalizing your weekly plan...' },
+    { pct: 100, text: 'Your plan is ready!' }
+  ];
+  let i = 0;
+  function next() {
+    if (i >= stages.length) {
+      setTimeout(() => goToScreen(9), 600);
+      return;
+    }
+    bar.style.width = stages[i].pct + '%';
+    status.textContent = stages[i].text;
+    i++;
+    setTimeout(next, 1400);
+  }
+  setTimeout(next, 400);
+}
+</script>
+</body>
+</html>
