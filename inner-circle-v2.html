@@ -1,0 +1,2061 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Inner Circle V2 — Evidence-Based Redesign</title>
+<style>
+/* ═══════════════════════════════════════════
+   Design System
+   Fonts: Cormorant Garamond (headings) + Source Sans 3 (body)
+   Colors: Warm parchment base, sage/lavender/rose accents
+   ═══════════════════════════════════════════ */
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap');
+
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --parchment: #FCF9F5;
+  --parchment-dark: #F5F0E8;
+  --accent: #8B6F5C;
+  --accent-light: #A8907A;
+  --text-main: #3D3530;
+  --text-soft: #8A7E76;
+  --border: #E8E2D9;
+  --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.08);
+
+  --v2-sage: #5C8A6F;
+  --v2-sage-light: #A8D4B8;
+  --v2-sage-bg: #E8F5ED;
+  --v2-lavender: #7B6FA0;
+  --v2-lavender-light: #C5B8D9;
+  --v2-lavender-bg: #F0ECF5;
+  --v2-rose: #B87070;
+  --v2-rose-light: #E0B8B8;
+  --v2-rose-bg: #FDF2F0;
+  --v2-gold: #C4A35A;
+  --v2-gold-bg: #FFF8E7;
+
+  --font-heading: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Source Sans 3', -apple-system, sans-serif;
+}
+
+body {
+  font-family: var(--font-body);
+  background: #E8E2D9;
+  color: var(--text-main);
+  font-size: 18px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ═══════════════════════════════════════════
+   App Shell
+   ═══════════════════════════════════════════ */
+
+.app-shell {
+  max-width: 430px;
+  margin: 0 auto;
+  background: var(--parchment);
+  min-height: 100dvh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.app-content {
+  flex: 1;
+  overflow-y: auto;
+  padding-bottom: 100px;
+  scroll-behavior: smooth;
+}
+
+/* ═══════════════════════════════════════════
+   Day Controller (Demo Only)
+   ═══════════════════════════════════════════ */
+
+.day-controller {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: linear-gradient(135deg, var(--accent) 0%, #6B5548 100%);
+  padding: 14px 20px 18px;
+  color: white;
+}
+
+.day-controller-label {
+  font-size: 13px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  opacity: 0.8;
+  margin-bottom: 4px;
+}
+
+.day-controller-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.day-controller-row input[type="range"] {
+  flex: 1;
+  height: 6px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255,255,255,0.25);
+  border-radius: 3px;
+  outline: none;
+}
+
+.day-controller-row input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  background: white;
+  border-radius: 50%;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.day-display {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 700;
+  min-width: 80px;
+  text-align: right;
+}
+
+.day-phase {
+  font-size: 13px;
+  opacity: 0.7;
+  margin-top: 2px;
+}
+
+.features-unlocked {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.feature-tag {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.9);
+  font-weight: 600;
+}
+
+.feature-tag.active {
+  background: rgba(255,255,255,0.9);
+  color: var(--accent);
+}
+
+.feature-tag.locked {
+  opacity: 0.4;
+  text-decoration: line-through;
+}
+
+/* ═══════════════════════════════════════════
+   Tab Bar — Always 2 tabs (never changes)
+   ═══════════════════════════════════════════ */
+
+.tab-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  background: white;
+  border-top: 1px solid var(--border);
+  z-index: 50;
+  padding: 6px 0 env(safe-area-inset-bottom, 8px);
+}
+
+.tab-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 0;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-soft);
+  transition: color 0.2s;
+  min-height: 60px;
+}
+
+.tab-btn.active { color: var(--accent); }
+.tab-btn svg { width: 24px; height: 24px; }
+
+/* ═══════════════════════════════════════════
+   Sub-view Header
+   ═══════════════════════════════════════════ */
+
+.subview-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--parchment);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.back-btn {
+  background: none;
+  border: none;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--accent);
+  cursor: pointer;
+  font-family: var(--font-body);
+  padding: 8px 0;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.subview-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+/* ═══════════════════════════════════════════
+   Today Screen
+   ═══════════════════════════════════════════ */
+
+.today-screen {
+  padding: 28px 20px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.greeting {
+  font-family: var(--font-heading);
+  font-size: 32px;
+  font-weight: 600;
+  color: var(--text-main);
+  line-height: 1.2;
+}
+
+.greeting-sub {
+  font-size: 16px;
+  color: var(--text-soft);
+  margin-top: 4px;
+}
+
+/* ═══════════════════════════════════════════
+   Mood Check-in
+   Evidence: Daylio (20M users) — 30-Second Floor
+   ═══════════════════════════════════════════ */
+
+.mood-section {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.mood-label {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 16px;
+  display: block;
+}
+
+.mood-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.mood-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--parchment);
+  cursor: pointer;
+  transition: all 0.2s;
+  min-height: 80px;
+  min-width: 48px;
+}
+
+.mood-btn:hover { background: var(--parchment-dark); }
+.mood-btn.selected {
+  border-color: var(--v2-sage);
+  background: var(--v2-sage-bg);
+  transform: scale(1.05);
+}
+
+.mood-emoji { font-size: 32px; line-height: 1; }
+.mood-sublabel { font-size: 13px; color: var(--text-soft); font-weight: 500; }
+.mood-btn.selected .mood-sublabel { color: var(--v2-sage); font-weight: 700; }
+
+.mood-ack {
+  margin-top: 14px;
+  font-size: 16px;
+  color: var(--v2-sage);
+  font-style: italic;
+  text-align: center;
+  animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ═══════════════════════════════════════════
+   Quick Check-in Banner (Days 7-14)
+   Evidence: Fogg B=MAP, Duolingo streak separation
+   ═══════════════════════════════════════════ */
+
+.quick-checkin {
+  background: var(--v2-sage-bg);
+  border: 1px solid var(--v2-sage-light);
+  border-radius: 16px;
+  padding: 20px;
+  animation: fadeIn 0.3s ease;
+}
+
+.quick-text { margin-bottom: 16px; }
+.quick-text strong { display: block; font-size: 17px; color: var(--v2-sage); margin-bottom: 4px; }
+.quick-text span { font-size: 16px; color: var(--text-main); }
+
+.quick-done {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: var(--v2-sage);
+  color: white;
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  min-height: 52px;
+  margin-bottom: 10px;
+}
+
+.quick-expand {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: transparent;
+  color: var(--v2-sage);
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  min-height: 48px;
+}
+
+/* ═══════════════════════════════════════════
+   Barb's Daily Audio
+   Evidence: Calm's Daily Calm = #1 retention mechanic
+   ═══════════════════════════════════════════ */
+
+.barb-audio {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.barb-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.barb-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #D4B896;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 15px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.barb-info strong { display: block; font-size: 17px; color: var(--text-main); }
+.barb-info span { font-size: 14px; color: var(--text-soft); }
+
+.barb-player {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.barb-play {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--v2-sage-bg);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.2s;
+}
+
+.barb-play:hover { background: var(--v2-sage-light); }
+.barb-play.playing { background: var(--v2-sage); }
+.barb-play.playing svg { fill: white !important; }
+
+.waveform {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 32px;
+}
+
+.wave-bar {
+  width: 3px;
+  border-radius: 2px;
+  background: var(--v2-sage);
+  transition: opacity 0.3s;
+}
+
+.barb-duration {
+  font-size: 14px;
+  color: var(--text-soft);
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════
+   Daily Prompt
+   ═══════════════════════════════════════════ */
+
+.daily-prompt {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.prompt-label {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 10px;
+  display: block;
+}
+
+.prompt-question {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 500;
+  color: var(--text-main);
+  line-height: 1.4;
+  font-style: italic;
+  margin-bottom: 18px;
+}
+
+.prompt-input-wrap {
+  position: relative;
+}
+
+.prompt-textarea {
+  width: 100%;
+  padding: 16px;
+  padding-right: 60px;
+  border: 2px solid var(--border);
+  border-radius: 14px;
+  font-size: 17px;
+  font-family: var(--font-body);
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+  background: var(--parchment);
+  color: var(--text-main);
+  transition: border-color 0.2s;
+  min-height: 120px;
+}
+
+.prompt-textarea:focus { border-color: var(--accent-light); }
+.prompt-textarea::placeholder { color: var(--text-soft); opacity: 0.6; }
+
+.voice-btn {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: white;
+  font-size: 14px;
+  color: var(--text-soft);
+  cursor: pointer;
+  font-family: var(--font-body);
+  transition: all 0.2s;
+  min-height: 40px;
+}
+
+.voice-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+.prompt-hint {
+  font-size: 14px;
+  color: var(--text-soft);
+  margin-top: 10px;
+}
+
+.prompt-hint.saved { color: var(--v2-sage); }
+
+/* ═══════════════════════════════════════════
+   Practice Cards (progressive reveal)
+   ═══════════════════════════════════════════ */
+
+.practice-card {
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  transition: all 0.2s;
+}
+
+.practice-card.engaged { border-color: var(--v2-sage-light); }
+
+.practice-card-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  cursor: pointer;
+  min-height: 72px;
+}
+
+.card-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.card-icon.video { background: var(--v2-lavender-bg); }
+.card-icon.write { background: var(--v2-rose-bg); }
+
+.card-info { flex: 1; }
+.card-info .title { font-size: 17px; font-weight: 600; color: var(--text-main); }
+.card-info .subtitle { font-size: 14px; color: var(--text-soft); margin-top: 2px; }
+
+.card-check {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid var(--border);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s;
+}
+
+.card-check.done {
+  background: var(--v2-sage);
+  border-color: var(--v2-sage);
+}
+
+.card-body {
+  padding: 0 20px 20px;
+  animation: fadeIn 0.3s ease;
+}
+
+.card-video-placeholder {
+  width: 100%;
+  aspect-ratio: 16/9;
+  background: linear-gradient(135deg, var(--v2-lavender-bg), var(--v2-rose-bg));
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12px;
+}
+
+.card-textarea {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  font-size: 17px;
+  font-family: var(--font-body);
+  line-height: 1.6;
+  resize: none;
+  outline: none;
+  background: var(--parchment);
+  color: var(--text-main);
+  min-height: 140px;
+}
+
+.card-textarea:focus { border-color: var(--accent-light); }
+
+/* ═══════════════════════════════════════════
+   Correlation Insight (Day 14+)
+   Evidence: Bearable + Daylio correlation engines
+   ═══════════════════════════════════════════ */
+
+.correlation-card {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  background: var(--v2-gold-bg);
+  border: 1px solid #E8D9A8;
+  border-radius: 16px;
+  padding: 18px;
+  animation: fadeIn 0.4s ease;
+}
+
+.correlation-icon { font-size: 24px; flex-shrink: 0; margin-top: 2px; }
+.correlation-text strong { display: block; font-size: 15px; color: var(--v2-gold); margin-bottom: 4px; }
+.correlation-text span { font-size: 16px; color: var(--text-main); line-height: 1.5; }
+
+/* ═══════════════════════════════════════════
+   Live Session Banner
+   ═══════════════════════════════════════════ */
+
+.session-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--v2-lavender-bg);
+  border: 1px solid var(--v2-lavender-light);
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+
+.session-banner-icon { font-size: 22px; }
+.session-banner-info { flex: 1; }
+.session-banner-info strong { display: block; font-size: 16px; color: var(--text-main); }
+.session-banner-info span { font-size: 14px; color: var(--text-soft); }
+
+.remind-btn {
+  padding: 10px 18px;
+  border-radius: 20px;
+  border: 1px solid var(--v2-lavender);
+  background: white;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--v2-lavender);
+  cursor: pointer;
+  font-family: var(--font-body);
+  white-space: nowrap;
+  min-height: 44px;
+}
+
+.remind-btn.set { background: var(--v2-lavender-bg); color: var(--v2-lavender); border-color: var(--v2-lavender); }
+
+/* ═══════════════════════════════════════════
+   Completion Banner
+   ═══════════════════════════════════════════ */
+
+.completion-banner {
+  text-align: center;
+  padding: 28px 20px;
+  background: linear-gradient(135deg, var(--v2-sage-bg), #E3F2E8);
+  border-radius: 20px;
+  border: 1px solid var(--v2-sage-light);
+  animation: fadeIn 0.4s ease;
+}
+
+.completion-check {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--v2-sage);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 14px;
+}
+
+.completion-text {
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--v2-sage);
+  margin-bottom: 4px;
+}
+
+.completion-sub { font-size: 16px; color: var(--text-soft); }
+
+/* ═══════════════════════════════════════════
+   Mood Calendar Strip
+   Evidence: Daylio "Year in Pixels"
+   ═══════════════════════════════════════════ */
+
+.calendar-strip {
+  background: white;
+  border-radius: 16px;
+  padding: 18px;
+  border: 1px solid var(--border);
+}
+
+.calendar-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-soft);
+  margin-bottom: 12px;
+}
+
+.calendar-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.cal-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  transition: all 0.2s;
+}
+
+.cal-dot.empty {
+  background: var(--parchment-dark);
+}
+
+.cal-dot.today {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* ═══════════════════════════════════════════
+   Whisper + Tomorrow
+   ═══════════════════════════════════════════ */
+
+.whisper {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-soft);
+  font-style: italic;
+}
+
+.tomorrow {
+  text-align: center;
+  font-size: 15px;
+  color: var(--accent-light);
+  font-weight: 500;
+}
+
+/* ═══════════════════════════════════════════
+   More Menu
+   ═══════════════════════════════════════════ */
+
+.more-screen {
+  padding: 28px 20px 40px;
+}
+
+.more-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-top: 20px;
+}
+
+.more-item {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 18px 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-family: var(--font-body);
+  text-align: left;
+  width: 100%;
+  border-bottom: 1px solid var(--border);
+  min-height: 72px;
+  transition: background 0.15s;
+}
+
+.more-item:last-child { border-bottom: none; }
+.more-item:hover:not(.locked) { background: var(--parchment); }
+.more-item.locked { opacity: 0.5; cursor: default; }
+
+.more-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.more-info { flex: 1; }
+.more-info .label { font-size: 17px; font-weight: 600; color: var(--text-main); }
+.more-info .desc { font-size: 14px; color: var(--text-soft); margin-top: 2px; }
+
+.new-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--v2-sage);
+  background: var(--v2-sage-bg);
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.unlock-badge {
+  font-size: 13px;
+  color: var(--text-soft);
+  background: var(--parchment-dark);
+  padding: 4px 12px;
+  border-radius: 12px;
+}
+
+.chevron { font-size: 20px; color: var(--text-soft); }
+
+/* ═══════════════════════════════════════════
+   Journey View
+   ═══════════════════════════════════════════ */
+
+.journey-screen {
+  padding: 20px;
+}
+
+.journey-phase {
+  position: relative;
+  padding-left: 36px;
+  margin-bottom: 32px;
+}
+
+.journey-phase::before {
+  content: '';
+  position: absolute;
+  left: 11px;
+  top: 28px;
+  bottom: -16px;
+  width: 2px;
+  background: var(--border);
+}
+
+.journey-phase:last-child::before { display: none; }
+
+.phase-dot {
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+}
+
+.phase-dot.complete { background: var(--v2-sage); color: white; }
+.phase-dot.current { background: var(--accent); color: white; animation: pulse 2s infinite; }
+.phase-dot.future { background: var(--parchment-dark); border: 2px solid var(--border); }
+
+@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(139,111,92,0.3); } 50% { box-shadow: 0 0 0 8px rgba(139,111,92,0); } }
+
+.phase-title {
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.phase-range { font-size: 14px; color: var(--text-soft); margin-top: 2px; }
+
+.phase-milestones {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.milestone {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  color: var(--text-main);
+}
+
+.milestone.done { color: var(--v2-sage); }
+.milestone.done::before { content: '✓'; color: var(--v2-sage); font-weight: 700; }
+.milestone.pending::before { content: '○'; color: var(--text-soft); }
+
+/* ═══════════════════════════════════════════
+   Community View
+   ═══════════════════════════════════════════ */
+
+.community-screen {
+  padding: 20px;
+}
+
+.community-guidelines {
+  background: var(--v2-gold-bg);
+  border: 1px solid #E8D9A8;
+  border-radius: 14px;
+  padding: 14px 18px;
+  font-size: 15px;
+  color: var(--text-main);
+  line-height: 1.5;
+  margin-bottom: 20px;
+}
+
+.chat-msg {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 700;
+  color: white;
+  flex-shrink: 0;
+}
+
+.msg-name { font-size: 16px; font-weight: 600; color: var(--text-main); }
+.msg-name.therapist { color: var(--accent); }
+.msg-day { font-size: 14px; color: var(--text-soft); margin-left: 8px; }
+.msg-text { font-size: 17px; color: var(--text-main); line-height: 1.6; margin-top: 4px; }
+
+.msg-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+
+.heart-btn {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 15px;
+  color: var(--v2-rose);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-body);
+  padding: 4px 0;
+  min-height: 44px;
+}
+
+.msg-time { font-size: 14px; color: var(--text-soft); }
+
+.chat-input-row {
+  display: flex;
+  gap: 10px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  padding: 14px 18px;
+  border: 2px solid var(--border);
+  border-radius: 24px;
+  font-size: 17px;
+  font-family: var(--font-body);
+  outline: none;
+  background: white;
+}
+
+.chat-input:focus { border-color: var(--accent-light); }
+
+.chat-send {
+  width: 52px;
+  height: 52px;
+  background: var(--accent);
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* ═══════════════════════════════════════════
+   Sessions View
+   ═══════════════════════════════════════════ */
+
+.sessions-screen { padding: 20px; }
+
+.upcoming-session {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 28px;
+}
+
+.upcoming-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--v2-sage);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
+}
+
+.past-session {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--border);
+  cursor: pointer;
+}
+
+.past-thumb {
+  width: 72px;
+  height: 48px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--v2-lavender-bg), var(--v2-rose-bg));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.past-title { font-size: 17px; font-weight: 600; color: var(--text-main); }
+.past-meta { font-size: 14px; color: var(--text-soft); margin-top: 2px; }
+.watched-badge { color: var(--v2-sage); font-weight: 600; margin-left: 8px; }
+
+/* ═══════════════════════════════════════════
+   Settings View
+   ═══════════════════════════════════════════ */
+
+.settings-screen { padding: 20px; }
+
+.profile-card {
+  text-align: center;
+  padding: 28px 20px;
+  background: white;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  margin-bottom: 24px;
+}
+
+.profile-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--v2-lavender-bg), var(--v2-rose-bg));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--accent);
+  margin: 0 auto 14px;
+  font-family: var(--font-heading);
+}
+
+.profile-name {
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 4px;
+}
+
+.profile-stats { font-size: 15px; color: var(--text-soft); margin-bottom: 14px; }
+
+.profile-badge {
+  display: inline-block;
+  padding: 8px 18px;
+  background: var(--v2-rose-bg);
+  border: 1px solid var(--v2-rose-light);
+  border-radius: 20px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.settings-menu {
+  background: white;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+
+.settings-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--border);
+  font-size: 17px;
+  color: var(--text-main);
+  cursor: pointer;
+  min-height: 56px;
+}
+
+.settings-item:last-child { border-bottom: none; }
+.settings-item:hover { background: var(--parchment); }
+.settings-item .val { font-size: 15px; color: var(--text-soft); }
+.settings-item.logout { color: var(--v2-rose); }
+
+.privacy-note {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-soft);
+  line-height: 1.6;
+  padding: 20px 16px 8px;
+}
+
+.version {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-soft);
+  padding-top: 8px;
+}
+
+/* ═══════════════════════════════════════════
+   Milestone Overlay
+   ═══════════════════════════════════════════ */
+
+.milestone-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0,0,0,0.5);
+  padding: 24px;
+  animation: fadeIn 0.3s ease;
+}
+
+.milestone-card {
+  background: white;
+  border-radius: 28px;
+  padding: 40px 32px;
+  text-align: center;
+  max-width: 360px;
+  width: 100%;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.milestone-emoji { font-size: 56px; margin-bottom: 16px; }
+
+.milestone-title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--text-main);
+  margin-bottom: 8px;
+}
+
+.milestone-body {
+  font-size: 17px;
+  color: var(--text-soft);
+  line-height: 1.6;
+  margin-bottom: 24px;
+}
+
+.milestone-btn {
+  width: 100%;
+  padding: 18px;
+  border: none;
+  border-radius: 16px;
+  background: var(--v2-sage);
+  color: white;
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: var(--font-body);
+  min-height: 56px;
+}
+
+/* ═══════════════════════════════════════════
+   Implementation Intention (Day 2)
+   Evidence: Gollwitzer meta-analysis, d=0.65
+   ═══════════════════════════════════════════ */
+
+.intention-card {
+  background: var(--v2-lavender-bg);
+  border: 1px solid var(--v2-lavender-light);
+  border-radius: 16px;
+  padding: 20px;
+}
+
+.intention-title { font-size: 17px; font-weight: 600; color: var(--v2-lavender); margin-bottom: 8px; }
+.intention-desc { font-size: 16px; color: var(--text-main); line-height: 1.5; margin-bottom: 16px; }
+
+.time-options {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.time-option {
+  padding: 12px 20px;
+  border: 2px solid var(--v2-lavender-light);
+  border-radius: 12px;
+  background: white;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--text-main);
+  cursor: pointer;
+  font-family: var(--font-body);
+  min-height: 48px;
+  transition: all 0.2s;
+}
+
+.time-option:hover { border-color: var(--v2-lavender); }
+.time-option.selected { background: var(--v2-lavender); color: white; border-color: var(--v2-lavender); }
+
+/* ═══════════════════════════════════════════
+   Onboarding Day 1 (special)
+   ═══════════════════════════════════════════ */
+
+.day1-welcome {
+  background: white;
+  border-radius: 20px;
+  padding: 24px;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.day1-audio-label {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--accent);
+  margin-bottom: 12px;
+}
+
+.day1-text {
+  font-family: var(--font-heading);
+  font-size: 20px;
+  font-weight: 500;
+  font-style: italic;
+  color: var(--text-main);
+  line-height: 1.5;
+  margin-top: 14px;
+}
+
+/* Hidden screens */
+.screen { display: none; }
+.screen.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- Day Controller (Demo) -->
+  <div class="day-controller">
+    <div class="day-controller-label">↕ Slide to see progressive disclosure</div>
+    <div class="day-controller-row">
+      <input type="range" id="daySlider" min="1" max="91" value="1">
+      <div class="day-display">Day <span id="dayNum">1</span></div>
+    </div>
+    <div class="day-phase" id="dayPhase">Foundation</div>
+    <div class="features-unlocked" id="featureTags"></div>
+  </div>
+
+  <!-- Content Area -->
+  <div class="app-content" id="appContent">
+
+    <!-- TODAY SCREEN -->
+    <div class="screen active" id="todayScreen">
+      <div class="today-screen" id="todayContent"></div>
+    </div>
+
+    <!-- MORE MENU SCREEN -->
+    <div class="screen" id="moreScreen">
+      <div class="more-screen" id="moreContent"></div>
+    </div>
+
+    <!-- JOURNEY SCREEN -->
+    <div class="screen" id="journeyScreen">
+      <div class="subview-header">
+        <button class="back-btn" onclick="showMore()">← Back</button>
+        <span class="subview-title">My Journey</span>
+      </div>
+      <div class="journey-screen" id="journeyContent"></div>
+    </div>
+
+    <!-- COMMUNITY SCREEN -->
+    <div class="screen" id="communityScreen">
+      <div class="subview-header">
+        <button class="back-btn" onclick="showMore()">← Back</button>
+        <span class="subview-title">Community</span>
+      </div>
+      <div class="community-screen" id="communityContent"></div>
+    </div>
+
+    <!-- SESSIONS SCREEN -->
+    <div class="screen" id="sessionsScreen">
+      <div class="subview-header">
+        <button class="back-btn" onclick="showMore()">← Back</button>
+        <span class="subview-title">Sessions with Barb</span>
+      </div>
+      <div class="sessions-screen" id="sessionsContent"></div>
+    </div>
+
+    <!-- SETTINGS SCREEN -->
+    <div class="screen" id="settingsScreen">
+      <div class="subview-header">
+        <button class="back-btn" onclick="showMore()">← Back</button>
+        <span class="subview-title">Settings</span>
+      </div>
+      <div class="settings-screen" id="settingsContent"></div>
+    </div>
+
+  </div>
+
+  <!-- Tab Bar (always 2 tabs) -->
+  <nav class="tab-bar">
+    <button class="tab-btn active" id="tabToday" onclick="switchTab('today')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+      </svg>
+      <span>Today</span>
+    </button>
+    <button class="tab-btn" id="tabMore" onclick="switchTab('more')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+      </svg>
+      <span>More</span>
+    </button>
+  </nav>
+</div>
+
+<!-- Milestone Overlay -->
+<div class="milestone-overlay" id="milestoneOverlay" style="display:none">
+  <div class="milestone-card">
+    <div class="milestone-emoji" id="milestoneEmoji">🌟</div>
+    <div class="milestone-title" id="milestoneTitle">One Week!</div>
+    <div class="milestone-body" id="milestoneBody">You showed up for 7 days. That matters more than you know.</div>
+    <button class="milestone-btn" onclick="closeMilestone()">Keep Going 💛</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════
+   State
+   ═══════════════════════════════════════════ */
+
+let currentDay = 1;
+let currentTab = 'today';
+let moodSelected = null;
+let dayCompleted = false;
+let selectedTime = null;
+let audioPlaying = false;
+let expandedCards = {};
+let engagedCards = {};
+let heartedMsgs = {};
+
+const FEATURES = [
+  { label: 'Mood', day: 1 },
+  { label: 'Prompt', day: 1 },
+  { label: 'Intention', day: 2 },
+  { label: 'Audio', day: 3 },
+  { label: 'Journey', day: 3 },
+  { label: 'Video', day: 7 },
+  { label: 'Community', day: 7 },
+  { label: 'Writing', day: 10 },
+  { label: 'Insights', day: 14 },
+  { label: 'Sessions', day: 14 },
+  { label: 'Variations', day: 14 },
+];
+
+const MILESTONES = {
+  7: { emoji: '🌟', title: 'One Week!', body: "You showed up for a full week. That matters more than you know." },
+  14: { emoji: '💪', title: 'Two Weeks Strong', body: "You made it through the hardest part. The habit is forming." },
+  21: { emoji: '🌿', title: 'Three Weeks Deep', body: "Most people never get here. You're building something real." },
+  30: { emoji: '🎉', title: 'Foundation Complete', body: "30 days of showing up. You're entering the Deepening phase." },
+  60: { emoji: '✨', title: 'Integration Begins', body: "60 days. This practice is becoming part of who you are." },
+  91: { emoji: '🏆', title: 'Journey Complete', body: "91 days. You did it. Every single day counted." },
+};
+
+const PROMPTS = {
+  1: "In a few words, where are you in your life right now?",
+  2: "Name one thing you're grateful for this morning.",
+  3: "What's one thing you'd say to your younger self?",
+  7: "What has surprised you about this first week?",
+  10: "When do you feel most like yourself?",
+  14: "What pattern have you noticed in your reflections?",
+  21: "Write a letter to someone who needs to hear what you've learned.",
+  30: "How has your relationship with yourself changed?",
+  60: "What would you tell someone just starting this journey?",
+  91: "Looking back at Day 1 — what would that version of you think?",
+};
+
+function getPrompt(day) {
+  const keys = Object.keys(PROMPTS).map(Number).sort((a,b) => a-b);
+  let best = keys[0];
+  for (const k of keys) { if (k <= day) best = k; }
+  return PROMPTS[best];
+}
+
+function getGreeting() {
+  const h = new Date().getHours();
+  return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+}
+
+function getPhase(day) {
+  if (day <= 30) return 'Foundation';
+  if (day <= 60) return 'Deepening';
+  return 'Integration';
+}
+
+const MOOD_COLORS = ['#D4908A', '#D4A88A', '#D4C08A', '#A8C98F', '#7BB87A'];
+const MOOD_EMOJIS = ['😞', '😕', '😐', '🙂', '😊'];
+const MOOD_LABELS = ['Rough', 'Low', 'Okay', 'Good', 'Great'];
+const MOOD_ACKS = [
+  "Thank you for being honest. That takes courage.",
+  "Thank you for being honest. That takes courage.",
+  "Okay is okay. You showed up.",
+  "That's wonderful. Let's build on it.",
+  "That's wonderful. Let's build on it.",
+];
+
+/* ═══════════════════════════════════════════
+   Render Functions
+   ═══════════════════════════════════════════ */
+
+function renderToday() {
+  const el = document.getElementById('todayContent');
+  const day = currentDay;
+  const isDay1 = day === 1;
+  const isDay2 = day === 2;
+  const isDangerZone = day >= 7 && day <= 14;
+  const showQuickOption = isDangerZone && moodSelected !== null && !dayCompleted;
+  const totalDays = Math.max(day - Math.floor(day * 0.15), 1);
+
+  let html = '';
+
+  // Greeting
+  html += `<h1 class="greeting">${getGreeting()}, Sarah</h1>`;
+  html += `<p class="greeting-sub">Day ${day} of 91 · Self-Love Journey</p>`;
+
+  // Day 1: Barb's welcome audio
+  if (isDay1) {
+    html += `
+      <div class="day1-welcome">
+        <div class="day1-audio-label">🎧 Welcome from Barb</div>
+        <div class="barb-player">
+          <button class="barb-play ${audioPlaying ? 'playing' : ''}" onclick="toggleAudio()">
+            ${audioPlaying ?
+              '<svg viewBox="0 0 24 24" fill="#5C8A6F" style="width:22px;height:22px"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>' :
+              '<svg viewBox="0 0 24 24" fill="#5C8A6F" style="width:22px;height:22px;margin-left:2px"><polygon points="5,3 19,12 5,21"/></svg>'}
+          </button>
+          <div class="waveform">${Array.from({length:24}).map((_,i) => `<div class="wave-bar" style="height:${12+Math.sin(i*0.7)*10+Math.random()*6}px;opacity:${audioPlaying?1:0.4}"></div>`).join('')}</div>
+          <span class="barb-duration">0:45</span>
+        </div>
+        <p class="day1-text">"Welcome to Day 1. Before we begin, I want you to take a breath and answer one question honestly..."</p>
+      </div>`;
+  }
+
+  // Mood check-in (always)
+  html += `
+    <div class="mood-section">
+      <label class="mood-label">How are you feeling?</label>
+      <div class="mood-row">
+        ${MOOD_EMOJIS.map((e, i) => `
+          <button class="mood-btn ${moodSelected === i ? 'selected' : ''}" onclick="selectMood(${i})">
+            <span class="mood-emoji">${e}</span>
+            <span class="mood-sublabel">${MOOD_LABELS[i]}</span>
+          </button>
+        `).join('')}
+      </div>
+      ${moodSelected !== null ? `<p class="mood-ack">${MOOD_ACKS[moodSelected]}</p>` : ''}
+    </div>`;
+
+  // Quick check-in (Days 7-14)
+  if (showQuickOption) {
+    html += `
+      <div class="quick-checkin">
+        <div class="quick-text">
+          <strong>Short on time?</strong>
+          <span>Your mood check-in already counts as today. You showed up.</span>
+        </div>
+        <button class="quick-done" onclick="quickDone()">That's enough today ✓</button>
+        <button class="quick-expand" onclick="expandFull()">I have a few more minutes →</button>
+      </div>`;
+    // After quick option, skip the rest unless they expand
+    html += `</div>`;
+    el.innerHTML = html;
+    return;
+  }
+
+  // Barb's daily audio (Day 3+)
+  if (day >= 3) {
+    html += `
+      <div class="barb-audio">
+        <div class="barb-header">
+          <div class="barb-avatar">BE</div>
+          <div class="barb-info">
+            <strong>Barb's Daily Reflection</strong>
+            <span>Self-Love · Week ${Math.ceil(day/7)} · 1 min</span>
+          </div>
+        </div>
+        <div class="barb-player">
+          <button class="barb-play ${audioPlaying ? 'playing' : ''}" onclick="toggleAudio()">
+            ${audioPlaying ?
+              '<svg viewBox="0 0 24 24" fill="#5C8A6F" style="width:22px;height:22px"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>' :
+              '<svg viewBox="0 0 24 24" fill="#5C8A6F" style="width:22px;height:22px;margin-left:2px"><polygon points="5,3 19,12 5,21"/></svg>'}
+          </button>
+          <div class="waveform">${Array.from({length:24}).map((_,i) => `<div class="wave-bar" style="height:${12+Math.sin(i*0.7)*10+Math.random()*6}px;opacity:${audioPlaying?1:0.4}"></div>`).join('')}</div>
+          <span class="barb-duration">1:12</span>
+        </div>
+      </div>`;
+  }
+
+  // Daily prompt (always)
+  html += `
+    <div class="daily-prompt">
+      <label class="prompt-label">Today's Reflection</label>
+      <p class="prompt-question">"${getPrompt(day)}"</p>
+      <div class="prompt-input-wrap">
+        <textarea class="prompt-textarea" placeholder="Take your time…" rows="4"></textarea>
+        <button class="voice-btn" onclick="alert('Voice input would activate here — uses your device\\'s built-in speech-to-text.')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:16px;height:16px">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/>
+          </svg>
+          Voice
+        </button>
+      </div>
+      <p class="prompt-hint">Write freely, or tap the mic to speak</p>
+    </div>`;
+
+  // Implementation Intention (Day 2)
+  if (isDay2) {
+    html += `
+      <div class="intention-card">
+        <div class="intention-title">⏰ Set Your Journaling Time</div>
+        <div class="intention-desc">When's the best time for your daily reflection? People who set a specific time are twice as likely to show up.</div>
+        <div class="time-options">
+          <button class="time-option ${selectedTime==='morning'?'selected':''}" onclick="selectTime('morning')">☀️ Morning</button>
+          <button class="time-option ${selectedTime==='afternoon'?'selected':''}" onclick="selectTime('afternoon')">🌤 Afternoon</button>
+          <button class="time-option ${selectedTime==='evening'?'selected':''}" onclick="selectTime('evening')">🌙 Evening</button>
+        </div>
+      </div>`;
+  }
+
+  // Live session banner (Day 14+)
+  if (day >= 14) {
+    html += `
+      <div class="session-banner">
+        <div class="session-banner-icon">🎙️</div>
+        <div class="session-banner-info">
+          <strong>Live with Barb — Thursday 7 PM</strong>
+          <span>Group reflection & Q&A</span>
+        </div>
+        <button class="remind-btn" onclick="this.textContent='✓ Set';this.classList.add('set')">Remind me</button>
+      </div>`;
+  }
+
+  // Video card (Day 7+)
+  if (day >= 7) {
+    html += renderPracticeCard('video', '📺', 'Watch Today\'s Video', `Week ${Math.ceil(day/7)} · 8 min`, `
+      <div class="card-video-placeholder"><span style="font-size:28px">▶</span></div>
+      <p style="font-size:16px;color:var(--text-main)">Today we explore self-love through a different lens.</p>
+    `);
+  }
+
+  // Deeper writing (Day 10+)
+  if (day >= 10) {
+    html += renderPracticeCard('write', '📝', 'Deeper Reflection', 'Go further with today\'s theme', `
+      <p style="font-size:16px;color:var(--text-main);margin-bottom:12px">Beyond today's prompt — what else is coming up for you?</p>
+      <div class="prompt-input-wrap">
+        <textarea class="card-textarea" placeholder="Write freely…" rows="5"></textarea>
+        <button class="voice-btn" style="bottom:12px;right:12px" onclick="alert('Voice input')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="width:16px;height:16px">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+          </svg>
+          Voice
+        </button>
+      </div>
+    `);
+  }
+
+  // Correlation insight (Day 14+)
+  if (day >= 14) {
+    const pct = 23 + Math.floor((day - 14) * 0.5);
+    html += `
+      <div class="correlation-card">
+        <div class="correlation-icon">📊</div>
+        <div class="correlation-text">
+          <strong>Insight from your journey</strong>
+          <span>Your mood is ${pct}% higher on days you engage with the Self-Love exercises.</span>
+        </div>
+      </div>`;
+  }
+
+  // Completion banner
+  if (dayCompleted) {
+    html += `
+      <div class="completion-banner">
+        <div class="completion-check">
+          <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" style="width:28px;height:28px">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </div>
+        <div class="completion-text">You showed up today</div>
+        <div class="completion-sub">That's ${totalDays} day${totalDays!==1?'s':''} of showing up for yourself</div>
+      </div>`;
+  }
+
+  // Calendar strip
+  const dotCount = Math.min(day, 28);
+  html += `
+    <div class="calendar-strip">
+      <div class="calendar-label">${totalDays} days of showing up</div>
+      <div class="calendar-dots">
+        ${Array.from({length: dotCount}).map((_,i) => {
+          const d = day - (dotCount - 1) + i;
+          const attended = Math.random() > 0.15;
+          const mood = attended ? Math.floor(Math.random() * 3) + 2 : -1;
+          const isToday = d === day;
+          return `<div class="cal-dot ${!attended?'empty':''} ${isToday?'today':''}" style="${attended?`background:${MOOD_COLORS[mood]}`:''}" title="Day ${d}"></div>`;
+        }).join('')}
+      </div>
+    </div>`;
+
+  // Whisper
+  const presence = 120 + Math.floor(Math.random() * 80);
+  html += `<p class="whisper">${presence} women journaled today</p>`;
+
+  // Tomorrow
+  if (day < 91) {
+    html += `<p class="tomorrow">Tomorrow: Day ${day+1}</p>`;
+  }
+
+  el.innerHTML = html;
+}
+
+function renderPracticeCard(id, icon, title, subtitle, bodyHtml) {
+  const expanded = expandedCards[id];
+  const engaged = engagedCards[id];
+  return `
+    <div class="practice-card ${engaged?'engaged':''}">
+      <div class="practice-card-header" onclick="toggleCard('${id}')">
+        <div class="card-icon ${id}">${icon}</div>
+        <div class="card-info">
+          <div class="title">${title}</div>
+          <div class="subtitle">${subtitle}</div>
+        </div>
+        <div class="card-check ${engaged?'done':''}">
+          ${engaged ? '<svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="3" stroke-linecap="round" style="width:16px;height:16px"><polyline points="20 6 9 17 4 12"/></svg>' : ''}
+        </div>
+      </div>
+      ${expanded ? `<div class="card-body">${bodyHtml}</div>` : ''}
+    </div>`;
+}
+
+function renderMore() {
+  const el = document.getElementById('moreContent');
+  const day = currentDay;
+
+  const items = [
+    { id: 'journey', icon: '📊', bg: '#E8F5ED', label: 'My Journey', desc: 'See your progress', minDay: 3 },
+    { id: 'community', icon: '💬', bg: '#F0ECF5', label: 'Community', desc: 'Connect with others', minDay: 7 },
+    { id: 'sessions', icon: '🎙️', bg: '#FDF2F0', label: 'Sessions with Barb', desc: 'Live & recorded sessions', minDay: 14 },
+    { id: 'stuck', icon: '🆘', bg: '#FFF8E7', label: "I'm Stuck", desc: 'Get support when you need it', minDay: 0 },
+    { id: 'settings', icon: '⚙️', bg: '#F0EDEB', label: 'Settings', desc: 'Account & preferences', minDay: 0 },
+  ];
+
+  let html = `<h2 class="greeting" style="font-size:28px">More</h2>`;
+  html += `<div class="more-menu">`;
+
+  items.forEach(item => {
+    const locked = day < item.minDay;
+    const newlyUnlocked = !locked && item.minDay > 0 && day - item.minDay < 3;
+
+    html += `
+      <button class="more-item ${locked?'locked':''}" onclick="${locked?'':(`showSubview('${item.id}')`)}">
+        <div class="more-icon" style="background:${item.bg}">${item.icon}</div>
+        <div class="more-info">
+          <div class="label">${item.label}</div>
+          <div class="desc">${locked ? `Unlocks Day ${item.minDay}` : item.desc}</div>
+        </div>
+        ${newlyUnlocked ? '<span class="new-badge">New!</span>' : ''}
+        ${locked ? `<span class="unlock-badge">Day ${item.minDay}</span>` : ''}
+        ${!locked && !newlyUnlocked ? '<span class="chevron">›</span>' : ''}
+      </button>`;
+  });
+
+  html += `</div>`;
+  el.innerHTML = html;
+}
+
+function renderJourney() {
+  const el = document.getElementById('journeyContent');
+  const day = currentDay;
+
+  const phases = [
+    { title: 'Foundation', range: 'Days 1-30', milestones: [
+      { day: 7, label: 'First Week Complete' },
+      { day: 14, label: 'Community Unlocked' },
+      { day: 21, label: 'Sessions with Barb' },
+      { day: 30, label: 'Foundation Complete' },
+    ]},
+    { title: 'Deepening', range: 'Days 31-60', milestones: [
+      { day: 45, label: 'Halfway There' },
+      { day: 60, label: 'Deepening Complete' },
+    ]},
+    { title: 'Integration', range: 'Days 61-91', milestones: [
+      { day: 75, label: 'Final Stretch' },
+      { day: 91, label: 'Journey Complete 🏆' },
+    ]},
+  ];
+
+  let html = '';
+  phases.forEach((phase, pi) => {
+    const firstDay = [1, 31, 61][pi];
+    const lastDay = [30, 60, 91][pi];
+    const isComplete = day > lastDay;
+    const isCurrent = day >= firstDay && day <= lastDay;
+
+    html += `
+      <div class="journey-phase">
+        <div class="phase-dot ${isComplete?'complete':isCurrent?'current':'future'}">
+          ${isComplete ? '✓' : pi+1}
+        </div>
+        <div class="phase-title">${phase.title}</div>
+        <div class="phase-range">${phase.range}</div>
+        <div class="phase-milestones">
+          ${phase.milestones.map(m => `
+            <div class="milestone ${day >= m.day ? 'done' : 'pending'}">${m.label}</div>
+          `).join('')}
+        </div>
+      </div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+function renderCommunity() {
+  const msgs = [
+    { name: 'Maria', initials: 'M', color: '#C5DFC0', day: 42, text: "Today's prompt really got me. I've never thought about what I'd say to my younger self. I just sat there and cried — the good kind.", hearts: 7, time: '2h ago' },
+    { name: 'Janet', initials: 'J', color: '#C5B8D9', day: 19, text: "Maria, I felt the same way. The tears feel different now — like they're healing something. 💛", hearts: 4, time: '1h ago' },
+    { name: 'Barb Egan', initials: 'BE', color: '#D4B896', role: 'Therapist', text: "Beautiful shares today. This is what showing up looks like — messy, real, and incredibly brave. See you Thursday. 🌿", hearts: 15, time: '45min ago' },
+    { name: 'Diana', initials: 'D', color: '#E0BDB8', day: 67, text: "For anyone just starting — it gets so much richer. Day 34 was a turning point for me. Keep going.", hearts: 9, time: '30min ago' },
+  ];
+
+  const el = document.getElementById('communityContent');
+  let html = `
+    <div style="font-size:16px;font-weight:600;color:var(--accent)">💬 Self-Love Circle</div>
+    <div class="community-guidelines">This is a space for support, not advice. Share your experience. Be kind. What's shared here stays here. 💛</div>`;
+
+  msgs.forEach(m => {
+    const hearted = heartedMsgs[m.name];
+    html += `
+      <div class="chat-msg">
+        <div class="avatar" style="background:${m.color}">${m.initials}</div>
+        <div style="flex:1">
+          <div>
+            <span class="msg-name ${m.role?'therapist':''}">${m.name}</span>
+            <span class="msg-day">${m.role || `Day ${m.day}`}</span>
+          </div>
+          <p class="msg-text">${m.text}</p>
+          <div class="msg-actions">
+            <button class="heart-btn" onclick="toggleHeart('${m.name}')">${hearted?'❤️':'🤍'} ${m.hearts + (hearted?1:0)}</button>
+            <span class="msg-time">${m.time}</span>
+          </div>
+        </div>
+      </div>`;
+  });
+
+  html += `
+    <div class="chat-input-row">
+      <input class="chat-input" type="text" placeholder="Share a thought…" maxlength="500">
+      <button class="chat-send">
+        <svg viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" style="width:20px;height:20px">
+          <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+      </button>
+    </div>`;
+
+  el.innerHTML = html;
+}
+
+function renderSessions() {
+  const el = document.getElementById('sessionsContent');
+  const sessions = [
+    { title: 'Boundaries with Love', date: 'Feb 13', dur: '38 min', watched: true },
+    { title: 'The Story We Tell Ourselves', date: 'Feb 6', dur: '42 min', watched: false },
+    { title: "Why Self-Care Isn't Selfish", date: 'Jan 30', dur: '35 min', watched: true },
+    { title: 'Grief, Growth & Gratitude', date: 'Jan 23', dur: '44 min', watched: false },
+  ];
+
+  let html = `
+    <div class="upcoming-session">
+      <div class="upcoming-label">📺 Upcoming</div>
+      <div style="display:flex;align-items:center;gap:14px;margin-top:14px">
+        <div class="avatar" style="background:#C5B8D9;width:52px;height:52px;font-size:22px">🎙</div>
+        <div>
+          <div style="font-size:19px;font-weight:600;font-family:var(--font-heading)">Working with Your Inner Critic</div>
+          <div style="font-size:15px;color:var(--text-soft);margin-top:2px">Thursday, Feb 20 · 7:00 PM PST</div>
+        </div>
+      </div>
+      <p style="font-size:17px;color:var(--text-main);line-height:1.6;margin:16px 0 18px">We'll explore how to recognize the inner critic's voice and respond with compassion.</p>
+      <button style="width:100%;padding:16px;border-radius:14px;font-size:17px;font-weight:600;cursor:pointer;font-family:var(--font-body);min-height:56px;background:var(--v2-lavender-bg);border:1px solid var(--v2-lavender-light);color:var(--text-main)" onclick="this.textContent='Reminder Set ✓';this.style.background='var(--v2-sage-bg)';this.style.color='var(--v2-sage)'">Set a Reminder</button>
+    </div>
+    <h3 style="font-family:var(--font-heading);font-size:22px;margin-bottom:8px">Past Sessions</h3>`;
+
+  sessions.forEach(s => {
+    html += `
+      <div class="past-session">
+        <div class="past-thumb">▶</div>
+        <div style="flex:1">
+          <div class="past-title">${s.title}</div>
+          <div class="past-meta">${s.date} · ${s.dur}${s.watched ? '<span class="watched-badge">Watched ✓</span>' : ''}</div>
+        </div>
+      </div>`;
+  });
+
+  el.innerHTML = html;
+}
+
+function renderSettings() {
+  const el = document.getElementById('settingsContent');
+  const day = currentDay;
+  const totalDays = Math.max(day - Math.floor(day * 0.15), 1);
+
+  const items = [
+    { icon: '📖', label: 'My Programs', val: '›' },
+    { icon: '🔔', label: 'Notification Preferences', val: '›' },
+    { icon: '⏰', label: 'Journaling Time', val: selectedTime ? (selectedTime.charAt(0).toUpperCase()+selectedTime.slice(1)) : '8:00 AM' },
+    { icon: '📤', label: 'Export My Journal', val: 'PDF' },
+    { icon: '⚙️', label: 'Account Settings', val: '›' },
+    { icon: '💳', label: 'Subscription', val: '›' },
+    { icon: '🔒', label: 'Privacy & Data', val: '›' },
+    { icon: '💬', label: 'Help & Support', val: '›' },
+  ];
+
+  let html = `
+    <div class="profile-card">
+      <div class="profile-avatar">S</div>
+      <div class="profile-name">Sarah</div>
+      <div class="profile-stats">${totalDays} days of showing up · Member since January 2026</div>
+      <span class="profile-badge">Self-Love · Day ${day} of 91</span>
+    </div>
+    <div class="settings-menu">`;
+
+  items.forEach(i => {
+    html += `<div class="settings-item"><span>${i.icon}&ensp;${i.label}</span><span class="val">${i.val}</span></div>`;
+  });
+
+  html += `<div class="settings-item logout"><span>Log Out</span><span class="val">›</span></div></div>`;
+  html += `<div class="privacy-note">🔒 Your journal entries are private. Only you can see them.<br>We never share your data with third parties.</div>`;
+  html += `<div class="version">Inner Circle v2.0 · Made with 💛 by Switch Research</div>`;
+
+  el.innerHTML = html;
+}
+
+/* ═══════════════════════════════════════════
+   Interactions
+   ═══════════════════════════════════════════ */
+
+function selectMood(i) {
+  moodSelected = i;
+  if (!dayCompleted) {
+    dayCompleted = true;
+    // Check for milestone
+    if (MILESTONES[currentDay]) showMilestone(currentDay);
+  }
+  renderToday();
+}
+
+function toggleAudio() {
+  audioPlaying = !audioPlaying;
+  renderToday();
+}
+
+function toggleCard(id) {
+  expandedCards[id] = !expandedCards[id];
+  if (expandedCards[id] && id !== 'write') {
+    engagedCards[id] = true;
+    if (!dayCompleted) dayCompleted = true;
+  }
+  renderToday();
+}
+
+function quickDone() {
+  dayCompleted = true;
+  if (MILESTONES[currentDay]) showMilestone(currentDay);
+  renderToday();
+}
+
+function expandFull() {
+  // Remove quick check-in, show full content
+  dayCompleted = true; // Mark as done since mood was already tapped
+  renderToday();
+}
+
+function selectTime(t) {
+  selectedTime = t;
+  renderToday();
+}
+
+function toggleHeart(name) {
+  heartedMsgs[name] = !heartedMsgs[name];
+  renderCommunity();
+}
+
+function showMilestone(day) {
+  const m = MILESTONES[day];
+  if (!m) return;
+  document.getElementById('milestoneEmoji').textContent = m.emoji;
+  document.getElementById('milestoneTitle').textContent = m.title;
+  document.getElementById('milestoneBody').textContent = m.body;
+  document.getElementById('milestoneOverlay').style.display = 'flex';
+}
+
+function closeMilestone() {
+  document.getElementById('milestoneOverlay').style.display = 'none';
+}
+
+/* ═══════════════════════════════════════════
+   Navigation
+   ═══════════════════════════════════════════ */
+
+function switchTab(tab) {
+  currentTab = tab;
+  document.getElementById('tabToday').classList.toggle('active', tab === 'today');
+  document.getElementById('tabMore').classList.toggle('active', tab === 'more');
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+  if (tab === 'today') {
+    document.getElementById('todayScreen').classList.add('active');
+    renderToday();
+  } else {
+    document.getElementById('moreScreen').classList.add('active');
+    renderMore();
+  }
+
+  document.getElementById('appContent').scrollTop = 0;
+}
+
+function showMore() {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById('moreScreen').classList.add('active');
+  renderMore();
+  document.getElementById('appContent').scrollTop = 0;
+}
+
+function showSubview(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+
+  if (id === 'journey') {
+    document.getElementById('journeyScreen').classList.add('active');
+    renderJourney();
+  } else if (id === 'community') {
+    document.getElementById('communityScreen').classList.add('active');
+    renderCommunity();
+  } else if (id === 'sessions') {
+    document.getElementById('sessionsScreen').classList.add('active');
+    renderSessions();
+  } else if (id === 'settings') {
+    document.getElementById('settingsScreen').classList.add('active');
+    renderSettings();
+  } else if (id === 'stuck') {
+    alert("\"I'm Stuck\" would open the AI-powered support chat here (powered by Barb's guidance, never labeled as AI).");
+  }
+
+  document.getElementById('appContent').scrollTop = 0;
+}
+
+/* ═══════════════════════════════════════════
+   Day Slider
+   ═══════════════════════════════════════════ */
+
+function updateFeatureTags() {
+  const el = document.getElementById('featureTags');
+  el.innerHTML = FEATURES.map(f =>
+    `<span class="feature-tag ${currentDay >= f.day ? 'active' : 'locked'}">${f.label} (Day ${f.day})</span>`
+  ).join('');
+}
+
+document.getElementById('daySlider').addEventListener('input', function() {
+  currentDay = parseInt(this.value);
+  document.getElementById('dayNum').textContent = currentDay;
+  document.getElementById('dayPhase').textContent = getPhase(currentDay);
+
+  // Reset state for demo
+  moodSelected = null;
+  dayCompleted = false;
+  audioPlaying = false;
+  expandedCards = {};
+  engagedCards = {};
+
+  updateFeatureTags();
+
+  if (currentTab === 'today') renderToday();
+  else renderMore();
+});
+
+/* ═══════════════════════════════════════════
+   Init
+   ═══════════════════════════════════════════ */
+
+updateFeatureTags();
+renderToday();
+</script>
+</body>
+</html>
